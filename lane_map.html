@@ -108,7 +108,27 @@
   .keys { padding: 10px 16px; font-size: 9.5px; letter-spacing: 1.8px; text-transform: uppercase; color: var(--dim); border-top: 1px solid var(--line); }
   .keys kbd { font-family: var(--mono); font-size: 10px; border: 1px solid var(--line-hi); border-radius: 3px; padding: 0 5px; color: var(--muted); }
   @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-  @media (max-width: 860px) { .wrap { grid-template-columns: 1fr; } }
+  @media (max-width: 860px) { .wrap { grid-template-columns: minmax(0, 1fr); gap: 14px; } }
+  @media (max-width: 560px) {   /* phones */
+    .frow { display: block; }
+    .flabel { display: block; width: auto; margin-bottom: 7px; }
+    .chip { font-size: 10px; letter-spacing: .8px; padding: 6px 10px; }
+    .filters { gap: 14px; }
+    .hint { display: none; }
+    .bar-top { left: 10px; right: 10px; top: 10px; justify-content: flex-start; }
+    .btn { font-size: 9.5px; letter-spacing: 1.2px; padding: 7px 11px; }
+    .map { padding-top: 46px; }
+    .zoom { top: 56px; right: 10px; bottom: auto; }
+    .legend { position: static; padding: 4px 14px 14px; letter-spacing: 1.2px; gap: 7px 14px; }
+    .card { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 16px; }
+    .card .left { grid-row: auto; }
+    .card .nums { gap: 8px; }
+    .card .nums div, .card .legs div { letter-spacing: 1px; }
+    .card .nums b { font-size: 22px; }
+    .card .legs { grid-auto-flow: row; }
+    .row .nm { gap: 10px; }
+    .keys { display: none; }
+  }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } .traffic { display: none; } }
 </style>
 <div class="filters" id="filters">

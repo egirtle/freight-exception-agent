@@ -299,6 +299,24 @@ div[data-baseweb="select"] > div { border-color: var(--line) !important; }
 .foot em { font-family: var(--serif); font-style: italic; text-transform: none; letter-spacing: 0; font-size: 15px; color: var(--muted); }
 
 @media (max-width: 1100px) { .hero-grid { grid-template-columns: 1fr; } .kpis { grid-template-columns: repeat(2, 1fr); } .feat { grid-template-columns: 1fr; } }
+.tbl .phone { display: none; }
+@media (max-width: 640px) {   /* phones */
+  .hero { padding: 30px 22px 26px; }
+  .hero::before { left: 22px; right: 22px; }
+  .hero h1 { font-size: 54px !important; }
+  .kicker { letter-spacing: 1.8px; }
+  .tbl th { padding-left: 10px; padding-right: 10px; letter-spacing: 1px; }
+  .tbl td { padding: 12px 10px; }
+  .tbl td.code { font-size: 10.5px; }
+  .tbl .phone { display: block; margin-top: 7px; font-size: 10px; overflow-wrap: anywhere; }   /* reason sits under the outcome */
+  .tblwrap .tbl th:nth-child(3), .tblwrap .tbl td:nth-child(3),
+  .tblwrap .tbl th:nth-child(4), .tblwrap .tbl td:nth-child(4),
+  .tblwrap .tbl th:nth-child(5), .tblwrap .tbl td:nth-child(5) { display: none; }   /* billed and contract stay in the invoice detail */
+  .tblwrap .tbl .pill { letter-spacing: .6px; padding-left: 7px; padding-right: 8px; white-space: nowrap; }
+  :not(.tblwrap) > .tbl th:nth-child(5), :not(.tblwrap) > .tbl td:nth-child(5) { display: none; }   /* rate basis */
+  .money div { padding: 12px 10px; letter-spacing: .8px; font-size: 9px; }
+  .money b { font-size: 23px; }
+}
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 """, unsafe_allow_html=True)
@@ -654,10 +672,11 @@ with left:
         oc = d.get("overcharge")
         tid, _, inv_no = r["file"].replace(".pdf", "").partition("_")
         rc = OUT.get(d.get("outcome", "ERROR"), OUT["ERROR"])[1]
+        reason = html.escape(', '.join(d.get('reason_codes', [])) or (r['error'] or '')[:40])
         rows += (f"<tr class='row' style='--rc:{rc};animation-delay:{.05 * i:.2f}s'>"
                  f"<td style='white-space:nowrap'><b>{html.escape(tid)}</b><div class='code'>{html.escape(inv_no)}</div></td>"
-                 f"<td>{pill(d.get('outcome', 'ERROR'))}</td>"
-                 f"<td class='code'>{html.escape(', '.join(d.get('reason_codes', [])) or (r['error'] or '')[:40])}</td>"
+                 f"<td>{pill(d.get('outcome', 'ERROR'))}<div class='code phone'>{reason}</div></td>"
+                 f"<td class='code'>{reason}</td>"
                  f"<td class='num'>{money(d.get('billed_total'))}</td>"
                  f"<td class='num'>{money(d.get('expected_total'))}</td>"
                  f"<td class='num {'over' if (oc or 0) > 0 and d.get('outcome') == 'DISPUTE' else ''}'>{money(oc)}</td></tr>")
@@ -711,7 +730,6 @@ for r in results:
 
 if lanes:
     import math
-    import streamlit.components.v1 as components
 
     MAP = json.loads((ROOT / "data" / "map_paths.json").read_text())
     _A = (1.340264, -0.081106, 0.000893, 0.003796)
@@ -813,7 +831,7 @@ if lanes:
     page = ((ROOT / "lane_map.html").read_text()
             .replace("__VIEWBOX__", MAP["viewBox"]).replace("__US__", MAP["us"]).replace("__LAND__", MAP["land"])
             .replace("__LANES__", json.dumps(data)).replace("__JOURNEYS__", json.dumps(journeys)))
-    components.html(page, height=max(625, 68 * (len(data) + len(journeys)) + 170))
+    st.iframe(page, height="content")   # grows to fit, so nothing is cut off on phones
     st.caption(f"Truck lanes: the tick mark is the reference miles; billed miles more than {T.MILES_TOLERANCE_PCT:.0%} over it "
                "are disputed. Ocean (FCL) is rated per container and air freight per chargeable kg. "
                "Map: Natural Earth (public domain).")

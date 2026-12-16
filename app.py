@@ -587,7 +587,7 @@ if run:
     st.session_state["results"] = results
     st.session_state["rules"] = (T.TOTAL_TOLERANCE_USD, T.MILES_TOLERANCE_PCT)
 
-FOOTER = ('<div class="foot"><span><em>Freight Exception Agent</em> &nbsp;·&nbsp; ITP 4410 · Cal Poly</span>'
+FOOTER = ('<div class="foot"><span><em>Freight Exception Agent</em> &nbsp;·&nbsp; ITP 4410 class project</span>'
           '<span>Ethan Girtle · Bradley Resler · JT Wilcox</span>'
           '<span>Synthetic data · nothing is sent to carriers</span></div>')
 

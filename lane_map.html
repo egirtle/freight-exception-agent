@@ -1,0 +1,590 @@
+<!-- Interactive lane map for app.py. __VIEWBOX__, __US__, __LAND__, __LANES__ and __JOURNEYS__ are filled in by Python. -->
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root { --text:#ece6dc; --muted:#9a9389; --dim:#635e57; --line:rgba(236,228,214,.08); --line-hi:rgba(236,228,214,.16);
+          --gold:#c9a96e; --gold-hi:#e6cf9f; --copper:#d08a5a; --serif:'Instrument Serif','Times New Roman',serif; --mono:'JetBrains Mono',Menlo,monospace; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: transparent; color: var(--text); font-family: Inter, system-ui, sans-serif; }
+  .wrap { display: grid; grid-template-columns: 1.65fr 1fr; gap: 22px; }
+  .mapcol { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .map { position: relative; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; outline: none;
+         background: radial-gradient(70% 60% at 50% 40%, rgba(201,169,110,.05), transparent 70%), rgba(255,252,245,.015); }
+  svg { display: block; width: 100%; height: auto; cursor: grab; }
+  .land { fill: rgba(255,252,245,.018); stroke: rgba(236,228,214,.09); stroke-width: .7; vector-effect: non-scaling-stroke; }
+  .us { fill: rgba(255,252,245,.03); stroke: rgba(201,169,110,.35); stroke-width: .9; vector-effect: non-scaling-stroke; }
+  .base { fill: none; stroke: rgba(236,228,214,.18); stroke-width: 1.2; stroke-dasharray: 2 6; vector-effect: non-scaling-stroke; transition: stroke .3s, opacity .4s; }
+  .m-OCEAN .base { stroke: rgba(129,147,168,.45); stroke-dasharray: 7 5; }
+  .m-AIR .base { stroke: rgba(236,228,214,.3); stroke-dasharray: 1 4; stroke-linecap: round; }
+  .lane.dim .base, .lane.dim .traffic { opacity: .45; }
+  .lane.hover .base { stroke: rgba(230,207,159,.7); }
+  .reveal, .over, .glow { fill: none; stroke-linecap: round; opacity: 0; }   /* widths set in JS so dashes stay in map units */
+  .reveal { stroke: var(--gold-hi); }
+  .over { stroke: var(--copper); }
+  .glow { filter: blur(5px); }
+  .hit { fill: none; stroke: transparent; stroke-width: 24; cursor: pointer; vector-effect: non-scaling-stroke; }
+  .traffic circle { fill: var(--gold); opacity: .55; }
+  .city { cursor: pointer; }
+  .city circle.core { fill: #0a0a0b; stroke: var(--gold); vector-effect: non-scaling-stroke; stroke-width: 1.3; }
+  .city circle.ring { fill: none; stroke: var(--gold); opacity: 0; vector-effect: non-scaling-stroke; }
+  .city text { font-weight: 500; letter-spacing: .2em; fill: var(--dim); transition: fill .4s; pointer-events: none; }
+  .city.on text, .city:hover text { fill: var(--gold-hi); }
+  .vehicle { opacity: 0; pointer-events: none; transition: opacity .25s; }
+  .vehicle path { fill: var(--gold-hi); stroke: #0a0a0b; stroke-width: .6; stroke-linejoin: round; }
+  .comet { fill: var(--gold-hi); filter: drop-shadow(0 0 4px #e6cf9f) drop-shadow(0 0 10px rgba(201,169,110,.9)); opacity: 0; }
+  .lbl { font-family: var(--serif); font-style: italic; fill: var(--gold-hi); opacity: 0; transition: opacity .5s;
+         paint-order: stroke; stroke: #0a0a0b; stroke-linejoin: round; pointer-events: none; }
+  .lbl.cu { fill: var(--copper); }
+  .pin { fill: var(--text); opacity: 0; transition: opacity .5s; }
+  .bar-top { position: absolute; top: 12px; left: 16px; right: 12px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
+  .hint { font-size: 9.5px; letter-spacing: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-right: 10px; text-transform: uppercase; color: var(--dim); }
+  .hint b { color: var(--gold); font-weight: 500; }
+  .ctrls { display: flex; gap: 8px; pointer-events: auto; }
+  .btn { font: 500 10px Inter, sans-serif; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); background: rgba(10,10,11,.7);
+         border: 1px solid var(--line-hi); border-radius: 999px; padding: 6px 12px; cursor: pointer; transition: color .3s, border-color .3s; white-space: nowrap; }
+  .btn:hover, .btn.on { color: var(--gold-hi); border-color: var(--gold); }
+  .btn svg { display: inline; width: 9px; height: 9px; margin-right: 6px; vertical-align: -1px; cursor: pointer; }
+  .zoom { position: absolute; right: 12px; bottom: 12px; display: flex; flex-direction: column; border: 1px solid var(--line-hi);
+          border-radius: 4px; overflow: hidden; background: rgba(10,10,11,.75); }
+  .zb { width: 30px; height: 30px; border: 0; background: transparent; color: var(--muted); font: 300 18px Inter, sans-serif;
+        cursor: pointer; line-height: 1; transition: color .3s, background .3s; }
+  .zb + .zb { border-top: 1px solid var(--line-hi); }
+  .zb:hover { color: var(--gold-hi); background: rgba(201,169,110,.08); }
+  .tip { position: absolute; pointer-events: none; padding: 9px 12px; border: 1px solid rgba(201,169,110,.35); border-radius: 4px;
+         background: rgba(10,10,11,.94); font-size: 11.5px; line-height: 1.55; color: var(--muted); opacity: 0; transform: translateY(4px);
+         transition: opacity .2s, transform .2s; white-space: nowrap; z-index: 5; }
+  .tip.show { opacity: 1; transform: none; }
+  .tip b { font-family: var(--serif); font-weight: 400; font-size: 16px; color: var(--text); display: block; }
+  .legend { position: absolute; left: 16px; right: 62px; bottom: 12px; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 9.5px; letter-spacing: 2px; text-transform: uppercase; color: var(--dim); pointer-events: none; }
+  .legend i { display: inline-block; width: 16px; height: 2px; margin-right: 7px; vertical-align: 2px; border-radius: 2px; }
+  .card { min-height: 128px; padding: 16px 20px 14px; border: 1px solid var(--line); border-radius: 4px; background: rgba(255,252,245,.022);
+          opacity: 0; transform: translateY(8px); transition: opacity .5s, transform .5s cubic-bezier(.22,.8,.2,1);
+          display: grid; grid-template-columns: 1fr 1.5fr; gap: 6px 26px; align-items: center; }
+  .card.show { opacity: 1; transform: none; }
+  .card .left { grid-row: span 2; }
+  .card .ttl { font-family: var(--serif); font-size: 22px; line-height: 1.1; }
+  .card .ttl i { font-style: normal; color: var(--gold); font-family: Inter, sans-serif; font-size: 13px; margin: 0 8px; }
+  .card .st { font-size: 9.5px; letter-spacing: 2px; text-transform: uppercase; margin-top: 6px; }
+  .card .nums { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .card .nums div { font-size: 9.5px; letter-spacing: 2px; text-transform: uppercase; color: var(--dim); }
+  .card .nums b { display: block; font-family: var(--serif); font-weight: 400; font-size: 24px; color: var(--text); letter-spacing: 0; text-transform: none; margin-top: 2px; }
+  .card .bar { position: relative; height: 2px; background: rgba(236,228,214,.08); margin: 6px 0 4px; }
+  .card .bar span { position: absolute; top: 0; height: 2px; width: 0; transition: width 1.3s cubic-bezier(.22,.8,.2,1); }
+  .card .bar em { position: absolute; top: -4px; width: 1px; height: 10px; background: var(--text); opacity: .6; }
+  .card .ft { grid-column: 1 / -1; font-size: 10.5px; color: var(--muted); letter-spacing: .3px; }
+  .list { border: 1px solid var(--line); border-radius: 4px; background: rgba(255,252,245,.022); align-self: start; }
+  .row { padding: 14px 16px 13px; border-bottom: 1px solid var(--line); cursor: pointer; position: relative; transition: background .3s;
+         opacity: 0; animation: rise .7s cubic-bezier(.22,.8,.2,1) both; }
+  .row:last-child { border-bottom: none; }
+  .row:hover, .row.hover { background: rgba(255,252,245,.03); }
+  .row.on { background: rgba(201,169,110,.06); }
+  .row.on::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--c); }
+  .row.jrow { background: linear-gradient(90deg, rgba(201,169,110,.07), transparent 70%); }
+  .row.jrow .tag { font: 500 9px Inter, sans-serif; letter-spacing: 2px; text-transform: uppercase; color: var(--gold);
+                   border: 1px solid rgba(201,169,110,.45); border-radius: 999px; padding: 2px 8px; }
+  .jlbl { font-family: var(--serif); font-style: italic; fill: var(--gold-hi); paint-order: stroke; stroke: #0a0a0b;
+          stroke-linejoin: round; pointer-events: none; opacity: 0; transition: opacity .5s; }
+  .card .legs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 14px; }
+  .card .legs div { font-size: 9.5px; letter-spacing: 2px; text-transform: uppercase; color: var(--dim); }
+  .card .legs b { display: block; font-family: var(--serif); font-weight: 400; font-size: 20px; letter-spacing: 0; text-transform: none; margin-top: 2px; }
+  .card .legs small { display: block; font-family: var(--mono); font-size: 10.5px; color: var(--muted); letter-spacing: 0; text-transform: none; }
+  .filters { display: grid; gap: 8px; margin: 0 0 14px; }
+  .frow { display: flex; align-items: center; gap: 14px; flex-wrap: nowrap; }
+  .frow .chips { flex: 1; min-width: 0; }
+  .flabel { width: 112px; white-space: nowrap; font-size: 9.5px; letter-spacing: 2.2px; text-transform: uppercase; color: var(--dim); }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { font: 500 10.5px Inter, sans-serif; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); cursor: pointer;
+          border: 1px solid var(--line-hi); border-radius: 999px; padding: 5px 11px; background: transparent; transition: color .25s, border-color .25s, background .25s; }
+  .chip b { font-family: var(--mono); font-weight: 400; color: var(--dim); margin-left: 6px; letter-spacing: 0; }
+  .chip:hover { color: var(--gold-hi); border-color: rgba(201,169,110,.6); }
+  .chip.on { color: #17130d; background: linear-gradient(180deg, #d9bd86, #b8955a); border-color: #e6cf9f; }
+  .chip.on b { color: #3a2f1c; }
+  .chip:disabled { opacity: .35; cursor: default; }
+  .empty { padding: 26px 18px; font-size: 12px; color: var(--dim); letter-spacing: .3px; display: none; }
+  .row .nm { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--serif); font-size: 18px; }
+  .row .nm i { font-style: normal; color: var(--gold); font-family: Inter, sans-serif; font-size: 12px; margin: 0 7px; }
+  .row .v { font-family: var(--mono); font-size: 11.5px; }
+  .row .sub { font-size: 10px; letter-spacing: 1.6px; text-transform: uppercase; color: var(--dim); margin-top: 4px; }
+  .row .sub b { font-family: var(--mono); font-weight: 400; color: var(--muted); letter-spacing: 0; text-transform: none; font-size: 11px; }
+  .keys { padding: 10px 16px; font-size: 9.5px; letter-spacing: 1.8px; text-transform: uppercase; color: var(--dim); border-top: 1px solid var(--line); }
+  .keys kbd { font-family: var(--mono); font-size: 10px; border: 1px solid var(--line-hi); border-radius: 3px; padding: 0 5px; color: var(--muted); }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @media (max-width: 860px) { .wrap { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } .traffic { display: none; } }
+</style>
+<div class="filters" id="filters">
+  <div class="frow"><span class="flabel">Freight type</span><div class="chips" id="fmode"></div></div>
+  <div class="frow"><span class="flabel">Variance</span><div class="chips" id="fvar"></div></div>
+</div>
+<div class="wrap">
+  <div class="mapcol">
+    <div class="map" id="map" tabindex="0">
+      <svg id="svg" viewBox="__VIEWBOX__" preserveAspectRatio="xMidYMid meet" style="aspect-ratio:5/3">
+        <defs>
+          <pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse"><circle id="dot" cx="1" cy="1" r=".75" fill="rgba(236,228,214,.09)"/></pattern>
+          <clipPath id="usclip"><path d="__US__"/><path d="__LAND__"/></clipPath>
+        </defs>
+        <path class="land" d="__LAND__"/>
+        <path class="us" d="__US__"/>
+        <rect x="-50" y="-150" width="1100" height="700" fill="url(#dots)" clip-path="url(#usclip)"/>
+        <g id="lanes"></g><g id="cities"></g>
+        <circle id="pin" class="pin"/>
+        <circle id="comet" class="comet"/>
+        <g id="vehicle" class="vehicle"><path id="vpath"/></g>
+        <text id="lblRef" class="lbl" text-anchor="middle"></text>
+        <text id="lblOver" class="lbl cu" text-anchor="middle"></text>
+      </svg>
+      <div class="bar-top">
+        <div class="hint"><b>Click</b> a lane · <b>Drag</b> to pan</div>
+        <div class="ctrls">
+          <button class="btn" id="tour"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg>Play tour</button>
+          <button class="btn" id="reset">Fit lanes</button>
+          <button class="btn" id="world">World</button>
+        </div>
+      </div>
+      <div class="zoom"><button class="zb" id="zin" title="Zoom in">+</button><button class="zb" id="zout" title="Zoom out">−</button></div>
+      <div class="legend">
+        <span><i style="background:#e6cf9f"></i>Truck (TL / LTL)</span>
+        <span><i style="background:repeating-linear-gradient(90deg,#8193a8 0 5px,transparent 5px 8px)"></i>Ocean (FCL)</span>
+        <span><i style="background:repeating-linear-gradient(90deg,#ece6dc 0 1.5px,transparent 1.5px 5px)"></i>Air freight</span>
+        <span><i style="background:#d08a5a"></i>Miles over reference</span>
+      </div>
+      <div class="tip" id="tip"></div>
+    </div>
+    <div class="card" id="card"></div>
+  </div>
+  <div class="list" id="list"></div>
+</div>
+<script>
+const LANES = __LANES__;
+const JOURNEYS = __JOURNEYS__;   // multi-leg shipments: [{title, lanes: [laneIndex...], legs: [...]}]
+const NS = "http://www.w3.org/2000/svg";
+const $ = (id) => document.getElementById(id);
+const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+const ease = (t) => 1 - Math.pow(1 - t, 3);
+const easeIO = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const fmt = (n) => n == null ? "—" : n.toLocaleString();
+const svg = $("svg"), mapEl = $("map"), tip = $("tip");
+const WORLD = svg.getAttribute("viewBox").split(" ").map(Number);   // projected world, 1000 wide
+const AR = .6;                                                     // the map box is always 5:3
+const FULL = [0, WORLD[1] + (WORLD[3] - 1000 * AR) / 2, 1000, 1000 * AR];
+const MODE = { TL: ["Truckload (TL)", "#e6cf9f"], LTL: ["Less-than-truckload (LTL)", "#e6cf9f"], OCEAN: ["Ocean (FCL)", "#8193a8"], AIR: ["Air freight", "#ece6dc"] };
+const modeOf = (l) => MODE[l.mode] || MODE.TL;
+const SHORT = { TL: "TL", LTL: "LTL", OCEAN: "FCL", AIR: "AIR" };   // short codes for the dense list; full names everywhere else
+const shortOf = (l) => SHORT[l.mode] || "TL";
+const INTL = (l) => l.mode === "OCEAN" || l.mode === "AIR";
+
+// ---------------------------------------------------------------- vehicles (gold silhouettes, nose pointing +x)
+const VEH = {
+  AIR: "M9,0 L5,-1.2 L-1,-1.2 L-5,-7 L-7,-7 L-4,-1.2 L-7,-1.2 L-8.5,-3.5 L-9.5,-3.5 L-8.6,0 L-9.5,3.5 L-8.5,3.5 L-7,1.2 L-4,1.2 L-7,7 L-5,7 L-1,1.2 L5,1.2 Z",
+  OCEAN: "M-10,0.5 L10,0.5 L7,4.5 L-8,4.5 Z M-6.5,-3.5 h3.2 v3.6 h-3.2 Z M-2.8,-3.5 h3.2 v3.6 h-3.2 Z M0.9,-3.5 h3.2 v3.6 h-3.2 Z M-2.8,-6.6 h3.2 v2.8 h-3.2 Z M-9.5,-6 h2.2 v6.2 h-2.2 Z",
+  TRUCK: "M-9.5,-4.5 h11.5 v6.5 h-11.5 Z M2.8,-2.2 h4.2 l2.4,2.8 v1.4 h-6.6 Z M-7.6,3.4 a1.5,1.5 0 1,0 3,0 a1.5,1.5 0 1,0 -3,0 Z M-3.4,3.4 a1.5,1.5 0 1,0 3,0 a1.5,1.5 0 1,0 -3,0 Z M4.6,3.4 a1.5,1.5 0 1,0 3,0 a1.5,1.5 0 1,0 -3,0 Z",
+};
+const vehKey = (l) => l.mode === "AIR" ? "AIR" : l.mode === "OCEAN" ? "OCEAN" : "TRUCK";
+function setVehicle(l) { $("vpath").setAttribute("d", VEH[vehKey(l)]); $("vehicle")._key = vehKey(l); }
+function placeVehicle(path, at, L, show) {
+  const v = $("vehicle");
+  if (!show) { v.style.opacity = 0; return; }
+  const a = path.getPointAtLength(Math.max(0, Math.min(L, at))), d = 0.6;
+  const p0 = path.getPointAtLength(Math.max(0, at - d)), p1 = path.getPointAtLength(Math.min(L, at + d));
+  let ang = Math.atan2(p1.y - p0.y, p1.x - p0.x) * 180 / Math.PI;
+  const k = (vb[2] / FULL[2]) * 2.1;
+  const flip = v._key !== "AIR" && Math.abs(ang) > 90 ? -1 : 1;   // ships and trucks stay upright heading west
+  v.setAttribute("transform", `translate(${a.x},${a.y}) rotate(${ang}) scale(${k},${k * flip})`);
+  v.style.filter = `drop-shadow(0 0 ${3 * k}px rgba(230,207,159,.9))`;
+  v.style.opacity = 1;
+}
+const ratedBy = (l) => l.mode === "OCEAN" ? "per container" : "per kg";
+let vb = FULL.slice(), current = -1, raf = null, tourTimer = null, zoomRaf = null;
+
+// ---------------------------------------------------------------- scale-aware sizes (text/dots stay the same size on screen)
+const scaled = [];
+function sized(node, attr, px) { scaled.push([node, attr, px]); }
+function applyScale() {
+  const k = vb[2] / FULL[2];
+  for (const [n, a, px] of scaled) n.setAttribute(a, px * k);
+}
+
+// ---------------------------------------------------------------- cities
+const cities = {};
+LANES.forEach((l, i) => {
+  (cities[l.o] = cities[l.o] || { p: l.op, name: l.ofull, lanes: [] }).lanes.push(i);
+  (cities[l.d] = cities[l.d] || { p: l.dp, name: l.dfull, lanes: [] }).lanes.push(i);
+});
+Object.entries(cities).forEach(([code, c]) => {
+  const g = el("g", { class: "city", id: "c-" + code }, $("cities"));
+  const ring = el("circle", { class: "ring", cx: c.p[0], cy: c.p[1] }, g);
+  const core = el("circle", { class: "core", cx: c.p[0], cy: c.p[1] }, g);
+  const off = { POR: [1, 1.8], KAL: [1, -.9], CHI: [-3.4, -.9] }[code] || [1, -.9];
+  const t = el("text", {}, g); t.textContent = code;
+  sized(core, "r", 4); sized(ring, "r", 5); sized(t, "font-size", 10);
+  scaled.push([t, "x", null, () => c.p[0] + off[0] * 9 * vb[2] / FULL[2]]);
+  scaled.push([t, "y", null, () => c.p[1] + off[1] * 10 * vb[2] / FULL[2]]);
+  g.addEventListener("mouseenter", (e) => showTip(e, `<b>${c.name}</b>${c.lanes.length} lane${c.lanes.length > 1 ? "s" : ""} · ` +
+    c.lanes.reduce((s, i) => s + LANES[i].n, 0) + " invoices"));
+  g.addEventListener("mousemove", moveTip); g.addEventListener("mouseleave", hideTip);
+  g.addEventListener("click", (e) => { e.stopPropagation(); stopTour(); const i = c.lanes.find(j => j !== current); select(i ?? c.lanes[0]); });
+});
+sized($("comet"), "r", 4.5);
+sized($("dots"), "width", 9); sized($("dots"), "height", 9); sized($("dot"), "r", .75); sized($("dot"), "cx", 1); sized($("dot"), "cy", 1);
+function applyAll() { const k = vb[2] / FULL[2];
+  document.querySelectorAll(".glow").forEach(g => g.style.filter = `blur(${5 * k}px)`);
+  $("comet").style.filter = `drop-shadow(0 0 ${4 * k}px #e6cf9f) drop-shadow(0 0 ${10 * k}px rgba(201,169,110,.9))`;
+  for (const s of scaled) { if (s[3]) s[0].setAttribute(s[1], s[3]()); else s[0].setAttribute(s[1], s[2] * k); } }
+
+// ---------------------------------------------------------------- lanes
+const geo = [];
+LANES.forEach((l, i) => {
+  const d = l.path;
+  geo.push(l.bbox);
+  const g = el("g", { class: "lane m-" + l.mode, id: "l-" + i }, $("lanes"));
+  el("path", { class: "base", d }, g);
+  sized(el("path", { class: "glow", d, stroke: l.color }, g), "stroke-width", 10);
+  sized(el("path", { class: "reveal", d, style: `stroke:${modeOf(l)[1]}` }, g), "stroke-width", l.mode === "AIR" ? 1.8 : 2.6);
+  sized(el("path", { class: "over", d }, g), "stroke-width", 3.2);
+  const tg = el("g", { class: "traffic" }, g);
+  const n = Math.min(6, 1 + l.n);
+  for (let j = 0; j < n; j++) { const dot = el("circle", {}, tg); sized(dot, "r", 1.6); dot._t = j / n; }
+  const hit = el("path", { class: "hit", d }, g);
+  hit.addEventListener("click", (e) => { e.stopPropagation(); stopTour(); select(i); });
+  hit.addEventListener("mouseenter", (e) => { hover(i, true); showTip(e, laneTip(l)); });
+  hit.addEventListener("mousemove", moveTip);
+  hit.addEventListener("mouseleave", () => { hover(i, false); hideTip(); });
+});
+function laneTip(l) {
+  return `<b>${l.ofull} → ${l.dfull}</b><span style="color:${modeOf(l)[1]}">${modeOf(l)[0]}</span> · ` +
+    (INTL(l) ? `Rated ${ratedBy(l)}` : `Reference ${l.ref ? fmt(l.ref) + " mi" : "none on file"} · Billed ${l.billed ? fmt(l.billed) + " mi" : "by weight"}`) +
+         `<br>${l.n} invoice${l.n > 1 ? "s" : ""} · <span style="color:${l.color}">${l.worst}</span>`;
+}
+function hover(i, on) { $("l-" + i).classList.toggle("hover", on); $("r-" + i).classList.toggle("hover", on); }
+
+// ---------------------------------------------------------------- list
+LANES.forEach((l, i) => {
+  const r = document.createElement("div");
+  r.className = "row"; r.id = "r-" + i; r.style.setProperty("--c", l.color); r.style.animationDelay = (.08 * i) + "s";
+  r.innerHTML = `<div class="nm"><span>${l.on}<i>→</i>${l.dn}</span><span class="v" style="color:${l.vcolor}">${l.vtxt}</span></div>
+    <div class="sub">${shortOf(l)} · ${INTL(l) ? `Rated <b>${ratedBy(l)}</b>` : `Reference <b>${l.ref ? fmt(l.ref) + " mi" : "—"}</b> · Billed <b>${l.billed ? fmt(l.billed) + " mi" : "by weight"}</b>`} · <b>${l.n}</b> inv.</div>`;
+  r.addEventListener("click", () => { stopTour(); select(i); });
+  r.addEventListener("mouseenter", () => hover(i, true)); r.addEventListener("mouseleave", () => hover(i, false));
+  $("list").appendChild(r);
+});
+JOURNEYS.forEach((J, j) => {
+  const r = document.createElement("div");
+  r.className = "row jrow"; r.id = "j-" + j; r.style.setProperty("--c", J.color);
+  const modes = J.lanes.map(i => shortOf(LANES[i])).join(" + ");
+  r.innerHTML = `<div class="nm"><span>${J.title.replaceAll(" → ", "<i>→</i>")}</span><span class="tag">${J.lanes.length} legs</span></div>
+    <div class="sub">Multimodal · ${modes} · <b style="color:${J.color}">${J.worst}</b></div>`;
+  r.addEventListener("click", () => { stopTour(); selectJourney(j); });
+  r.addEventListener("mouseenter", () => J.lanes.forEach(i => $("l-" + i).classList.add("hover")));
+  r.addEventListener("mouseleave", () => J.lanes.forEach(i => $("l-" + i).classList.remove("hover")));
+  $("list").prepend(r);
+});
+const keys = document.createElement("div"); keys.className = "keys";
+keys.innerHTML = `<kbd>←</kbd> <kbd>→</kbd> lanes &nbsp; <kbd>+</kbd> <kbd>−</kbd> zoom &nbsp; <kbd>Esc</kbd> fit lanes`;
+$("list").appendChild(keys);
+
+// ---------------------------------------------------------------- tooltip
+function showTip(e, h) { tip.innerHTML = h; tip.classList.add("show"); moveTip(e); }
+function moveTip(e) { const r = mapEl.getBoundingClientRect(); let x = e.clientX - r.left + 14, y = e.clientY - r.top + 14;
+  if (x + tip.offsetWidth > r.width - 8) x = e.clientX - r.left - tip.offsetWidth - 14;
+  if (y + tip.offsetHeight > r.height - 8) y = e.clientY - r.top - tip.offsetHeight - 14;
+  tip.style.left = x + "px"; tip.style.top = y + "px"; }
+function hideTip() { tip.classList.remove("show"); }
+
+// ---------------------------------------------------------------- camera
+function setVB(v) { vb = v; svg.setAttribute("viewBox", v.map(n => n.toFixed(2)).join(" ")); applyAll(); }
+function flyTo(target, ms = 1100) {
+  cancelAnimationFrame(zoomRaf);
+  const from = vb.slice(), t0 = performance.now();
+  (function step(t) { const p = Math.min(1, (t - t0) / ms), e = easeIO(p);
+    setVB(from.map((v, j) => v + (target[j] - v) * e)); if (p < 1) zoomRaf = requestAnimationFrame(step); })(t0);
+}
+function boxView(x0, y0, x1, y1, pad, minW) {
+  let w = Math.max(x1 - x0, (y1 - y0) / AR) * pad;
+  w = Math.min(FULL[2], Math.max(w, minW)); const h = w * AR;
+  return [(x0 + x1) / 2 - w / 2, (y0 + y1) / 2 - h / 2, w, h];
+}
+const laneView = (i) => boxView(...geo[i], 1.9, 34);
+function fitView() {
+  const v = (typeof visibleLanes === "function" ? visibleLanes() : []), g = v.length ? v.map(i => geo[i]) : geo;
+  return boxView(Math.min(...g.map(b => b[0])), Math.min(...g.map(b => b[1])),
+                 Math.max(...g.map(b => b[2])), Math.max(...g.map(b => b[3])), 1.35, 60);
+}
+let engaged = false;   // plain scroll zooms only after the map section has been used, so the page still scrolls
+document.addEventListener("pointerdown", () => { engaged = true; }, true);
+function zoomAt(mx, my, f) {
+  cancelAnimationFrame(zoomRaf);
+  const w = Math.min(FULL[2] * 1.1, Math.max(12, vb[2] * f)), h = w * FULL[3] / FULL[2];
+  setVB([mx - (mx - vb[0]) * w / vb[2], my - (my - vb[1]) * h / vb[3], w, h]);
+}
+function zoomSmooth(f) {   // button zoom around the centre, animated
+  const cx = vb[0] + vb[2] / 2, cy = vb[1] + vb[3] / 2;
+  const w = Math.min(FULL[2] * 1.1, Math.max(12, vb[2] * f)), h = w * FULL[3] / FULL[2];
+  flyTo([cx - w / 2, cy - h / 2, w, h], 450);
+}
+svg.addEventListener("wheel", (e) => {
+  if (!e.ctrlKey && !engaged) return;   // pinch (ctrlKey on trackpads) always zooms
+  e.preventDefault();
+  const r = svg.getBoundingClientRect();
+  zoomAt(vb[0] + (e.clientX - r.left) / r.width * vb[2], vb[1] + (e.clientY - r.top) / r.height * vb[3],
+         Math.exp(e.deltaY * (e.ctrlKey ? .01 : .0015)));
+}, { passive: false });
+svg.addEventListener("dblclick", (e) => {
+  e.preventDefault(); const r = svg.getBoundingClientRect();
+  const mx = vb[0] + (e.clientX - r.left) / r.width * vb[2], my = vb[1] + (e.clientY - r.top) / r.height * vb[3];
+  const w = Math.max(12, vb[2] * .55), h = w * FULL[3] / FULL[2];
+  flyTo([mx - w / 2, my - h / 2, w, h], 500);
+});
+$("zin").addEventListener("click", (e) => { e.stopPropagation(); stopTour(); zoomSmooth(.65); });
+$("zout").addEventListener("click", (e) => { e.stopPropagation(); stopTour(); zoomSmooth(1 / .65); });
+// Safari trackpad pinch
+let gs = 1;
+svg.addEventListener("gesturestart", (e) => { e.preventDefault(); gs = 1; });
+svg.addEventListener("gesturechange", (e) => { e.preventDefault(); const r = svg.getBoundingClientRect();
+  zoomAt(vb[0] + (e.clientX - r.left) / r.width * vb[2], vb[1] + (e.clientY - r.top) / r.height * vb[3], gs / e.scale); gs = e.scale; });
+let drag = null;
+svg.addEventListener("pointerdown", (e) => { if (e.button !== 0) return; drag = { x: e.clientX, y: e.clientY, vb: vb.slice() }; svg.style.cursor = "grabbing"; });
+window.addEventListener("pointermove", (e) => { if (!drag) return; const r = svg.getBoundingClientRect();
+  setVB([drag.vb[0] - (e.clientX - drag.x) / r.width * vb[2], drag.vb[1] - (e.clientY - drag.y) / r.height * vb[3], vb[2], vb[3]]); });
+window.addEventListener("pointerup", () => { drag = null; svg.style.cursor = ""; });
+
+// ---------------------------------------------------------------- selection
+function countUp(node, to, suffix, ms) {
+  if (to == null) { node.textContent = "—"; return; }
+  const t0 = performance.now();
+  (function step(t) { const p = Math.min(1, (t - t0) / ms); node.textContent = Math.round(to * ease(p)).toLocaleString() + suffix;
+    if (p < 1) requestAnimationFrame(step); })(t0);
+}
+function select(i, fly = true) {
+  current = i;
+  const l = LANES[i];
+  document.querySelectorAll(".lane").forEach((g, j) => g.classList.toggle("dim", j !== i));
+  document.querySelectorAll(".row").forEach(r => r.classList.toggle("on", r.id === "r-" + i));
+  document.querySelectorAll(".jlbl").forEach(n => n.remove());
+  document.querySelectorAll(".city").forEach(c => c.classList.remove("on"));
+  document.querySelectorAll(".reveal, .over, .glow").forEach(p => { p.style.transition = "none"; p.style.opacity = 0; });
+  ["lblRef", "lblOver", "pin"].forEach(id => $(id).style.opacity = 0);
+  $("c-" + l.o).classList.add("on");
+  if (fly) flyTo(laneView(i));
+
+  const g = $("l-" + i), rev = g.querySelector(".reveal"), over = g.querySelector(".over"), glow = g.querySelector(".glow");
+  const L = rev.getTotalLength();
+  const frac = l.billed && l.ref && l.billed > l.ref ? l.ref / l.billed : 1;   // share of the route covered by reference miles
+  const RL = L * frac;
+  [rev, over, glow].forEach(p => { p.style.opacity = 1; });
+  const comet = $("comet"), dur = 1900, t0 = performance.now() + 350;
+  setVehicle(l);
+  cancelAnimationFrame(raf);
+  (function step(t) {
+    const p = Math.max(0, Math.min(1, (t - t0) / dur)), e = ease(p), at = L * e;
+    rev.style.strokeDasharray = `${Math.min(at, RL)} ${L}`;
+    over.style.strokeDasharray = `0 ${RL} ${Math.max(0, at - RL)} ${L}`;
+    glow.style.strokeDasharray = `${at} ${L}`; glow.style.opacity = .5;
+    const pt = rev.getPointAtLength(at);
+    comet.setAttribute("cx", pt.x); comet.setAttribute("cy", pt.y); comet.style.opacity = p > 0 && p < 1 ? .35 : 0;
+    comet.style.fill = at > RL ? "#d08a5a" : "";
+    placeVehicle(rev, at, L, p > 0 && p < 1);
+    $("vpath").style.fill = at > RL ? "#d08a5a" : "";
+    if (p < 1) { raf = requestAnimationFrame(step); return; }
+    $("c-" + l.d).classList.add("on");
+    const k = vb[2] / FULL[2];
+    const mid = rev.getPointAtLength(RL / 2), lr = $("lblRef");
+    lr.textContent = INTL(l) ? modeOf(l)[0] : (l.ref ? fmt(l.ref) + " mi" : (l.billed ? fmt(l.billed) + " mi billed" : ""));
+    if (frac < 1) {
+      const pp = rev.getPointAtLength(RL), pin = $("pin");
+      pin.setAttribute("cx", pp.x); pin.setAttribute("cy", pp.y); pin.setAttribute("r", 2.6 * k); pin.style.opacity = .9;
+      const om = rev.getPointAtLength(RL + (L - RL) / 2), lo = $("lblOver");
+      lo.textContent = "+" + fmt(l.billed - l.ref) + " mi billed";
+      lo.setAttribute("x", om.x); lo.setAttribute("y", om.y + 26 * k); lo.setAttribute("font-size", 17 * k); lo.setAttribute("stroke-width", 5 * k);
+      lo.style.opacity = 1;
+    }
+    lr.setAttribute("x", mid.x); lr.setAttribute("y", mid.y - 12 * k); lr.setAttribute("font-size", 20 * k); lr.setAttribute("stroke-width", 5 * k);
+    lr.style.opacity = 1;
+  })(performance.now());
+
+  const card = $("card");
+  card.classList.remove("show");
+  const scale = Math.max(l.billed || 0, l.ref || 0) * 1.08 || 1;
+  const refW = l.ref ? 100 * Math.min(l.ref, l.billed || l.ref) / scale : 0, overW = l.billed && l.ref && l.billed > l.ref ? 100 * (l.billed - l.ref) / scale : 0;
+  card.innerHTML = `<div class="left"><div class="ttl">${l.on}<i>→</i>${l.dn}</div><div class="st" style="color:${l.color}">${l.worst} <span style="color:var(--dim)">· ${modeOf(l)[0]}</span></div></div>
+    ${INTL(l) ? `<div class="nums"><div>Invoices<b>${l.n}</b></div><div>Rated<b style="font-size:19px">${ratedBy(l)}</b></div><div>Outcome<b style="color:${l.color};font-size:19px">${l.worst}</b></div></div>`
+      : `<div class="nums"><div>Reference<b id="n-ref"></b></div><div>Billed<b id="n-bil"></b></div><div>Variance<b style="color:${l.vcolor}">${l.vtxt}</b></div></div>`}
+    ${l.billed && l.ref ? `<div class="bar"><span id="b1" style="left:0;background:#e6cf9f"></span><span id="b2" style="left:${refW}%;background:#d08a5a"></span><em style="left:${100 * l.ref / scale}%"></em></div>` : `<div style="height:10px"></div>`}
+    <div class="ft">${l.note}</div>`;
+  setTimeout(() => {
+    card.classList.add("show");
+    if (!INTL(l)) {
+      countUp($("n-ref"), l.ref, " mi", 1300);
+      l.billed ? countUp($("n-bil"), l.billed, " mi", 1600) : ($("n-bil").textContent = "by wt.");
+    }
+    requestAnimationFrame(() => { const b1 = $("b1"), b2 = $("b2"); if (b1) b1.style.width = refW + "%";
+      if (b2) setTimeout(() => { b2.style.transition = "width .8s cubic-bezier(.22,.8,.2,1)"; b2.style.width = overW + "%"; }, 1100); });
+  }, 250);
+}
+function selectJourney(j) {
+  const J = JOURNEYS[j];
+  current = J.lanes[0];
+  document.querySelectorAll(".lane").forEach((g, k) => g.classList.toggle("dim", !J.lanes.includes(k)));
+  document.querySelectorAll(".row").forEach(r => r.classList.toggle("on", r.id === "j-" + j));
+  document.querySelectorAll(".city").forEach(c => c.classList.remove("on"));
+  document.querySelectorAll(".reveal, .over, .glow").forEach(p => { p.style.transition = "none"; p.style.opacity = 0; });
+  document.querySelectorAll(".jlbl").forEach(n => n.remove());
+  ["lblRef", "lblOver", "pin"].forEach(id => $(id).style.opacity = 0);
+  const bb = J.lanes.map(i => geo[i]);
+  flyTo(boxView(Math.min(...bb.map(b => b[0])), Math.min(...bb.map(b => b[1])),
+                Math.max(...bb.map(b => b[2])), Math.max(...bb.map(b => b[3])), 1.45, 40), 1300);
+
+  const legs = J.lanes.map(i => { const g = $("l-" + i), rev = g.querySelector(".reveal"), glow = g.querySelector(".glow");
+    return { i, rev, glow, L: rev.getTotalLength() }; });
+  const maxL = Math.max(...legs.map(x => x.L));
+  legs.forEach(x => { x.dur = 900 + 1700 * x.L / maxL; x.rev.style.opacity = 1; x.glow.style.opacity = .5;
+    x.rev.style.strokeDasharray = `0 ${x.L}`; x.glow.style.strokeDasharray = `0 ${x.L}`; });
+  $("c-" + LANES[legs[0].i].o).classList.add("on");
+  const comet = $("comet"), t0 = performance.now() + 450;
+  cancelAnimationFrame(raf);
+  (function step(t) {
+    let el0 = Math.max(0, t - t0), done = true;
+    for (const x of legs) {
+      const p = Math.min(1, el0 / x.dur), at = x.L * ease(p);
+      x.rev.style.strokeDasharray = `${at} ${x.L}`; x.glow.style.strokeDasharray = `${at} ${x.L}`;
+      if (p < 1) {
+        done = false;
+        if (el0 > 0) { const pt = x.rev.getPointAtLength(at); comet.setAttribute("cx", pt.x); comet.setAttribute("cy", pt.y); comet.style.opacity = .35;
+          if ($("vehicle")._key !== vehKey(LANES[x.i])) setVehicle(LANES[x.i]);
+          $("vpath").style.fill = ""; placeVehicle(x.rev, at, x.L, true); }
+        break;
+      }
+      if (!x.arrived) { x.arrived = true; $("c-" + LANES[x.i].d).classList.add("on"); legLabel(x); }
+      el0 -= x.dur + 250;   // short hand-off pause at the transfer point
+      if (el0 < 0) { done = false; comet.style.opacity = 0; $("vehicle").style.opacity = 0; break; }
+    }
+    if (!done) { raf = requestAnimationFrame(step); return; }
+    comet.style.opacity = 0; $("vehicle").style.opacity = 0;
+  })(performance.now());
+
+  function legLabel(x) {
+    const k = vb[2] / FULL[2], mid = x.rev.getPointAtLength(x.L / 2);
+    const t = el("text", { class: "jlbl", "text-anchor": "middle", x: mid.x, y: mid.y - 10 * k, "font-size": 17 * k, "stroke-width": 5 * k }, svg);
+    t.textContent = modeOf(LANES[x.i])[0]; requestAnimationFrame(() => t.style.opacity = 1);
+  }
+
+  const card = $("card");
+  card.classList.remove("show");
+  card.innerHTML = `<div class="left"><div class="ttl" style="font-size:20px">${J.title.replaceAll(" → ", "<i>→</i>")}</div>
+      <div class="st" style="color:${J.color}">${J.worst} <span style="color:var(--dim)">· multimodal, ${J.lanes.length} carriers</span></div></div>
+    <div class="legs">${J.legs.map((g, k) => `<div>Leg ${k + 1} · ${modeOf(LANES[g.lane])[0]}<b style="color:${g.color}">${g.outcome}</b><small>${g.tid} · ${g.ref}</small></div>`).join("")}</div>
+    <div class="ft">Each leg is billed by its own carrier and audited against its own contract. ${J.legs.map(g => g.note).join(" → ")}.</div>`;
+  setTimeout(() => card.classList.add("show"), 250);
+}
+function fullView() { stopTour(); flyTo(fitView()); }
+$("reset").addEventListener("click", fullView);
+$("world").addEventListener("click", () => { stopTour(); flyTo(FULL.slice(), 1400); });
+
+// ---------------------------------------------------------------- tour + keys
+function stopTour() { clearInterval(tourTimer); tourTimer = null; $("tour").classList.remove("on");
+  $("tour").lastChild.textContent = "Play tour"; }
+$("tour").addEventListener("click", () => {
+  if (tourTimer) return stopTour();
+  $("tour").classList.add("on"); $("tour").lastChild.textContent = "Pause tour";
+  const nextVis = () => { const v = visibleLanes(); if (!v.length) return current; const k = v.indexOf(current); return v[(k + 1) % v.length]; };
+  select(nextVis());
+  tourTimer = setInterval(() => select(nextVis()), 5200);
+});
+mapEl.addEventListener("pointerdown", () => mapEl.focus({ preventScroll: true }));
+document.addEventListener("keydown", (e) => {
+  const v = visibleLanes(), k = v.indexOf(current);
+  if (v.length && e.key === "ArrowRight") { stopTour(); select(v[(k + 1) % v.length]); }
+  if (v.length && e.key === "ArrowLeft") { stopTour(); select(v[(k - 1 + v.length) % v.length]); }
+  if (e.key === "Escape") fullView();
+  if (e.key === "+" || e.key === "=") zoomSmooth(.65);
+  if (e.key === "-" || e.key === "_") zoomSmooth(1 / .65);
+});
+
+// ---------------------------------------------------------------- ambient freight traffic
+const lanesG = [...document.querySelectorAll(".lane")];
+let last = performance.now();
+(function flow(t) {
+  const dt = (t - last) / 1000; last = t;
+  lanesG.forEach((g, i) => {
+    const p = g.querySelector(".base"), L = p.getTotalLength();
+    const period = Math.max(2.5, Math.min(14, L / (90 * vb[2] / FULL[2])));   // steady on-screen speed at any zoom
+    const speed = 1 / period;
+    g.querySelectorAll(".traffic circle").forEach(dot => {
+      dot._t = (dot._t + dt * speed) % 1;
+      const pt = p.getPointAtLength(dot._t * L);
+      dot.setAttribute("cx", pt.x); dot.setAttribute("cy", pt.y);
+      dot.style.opacity = (i === current ? 0 : .55) * Math.sin(Math.PI * dot._t);
+    });
+  });
+  requestAnimationFrame(flow);
+})(last);
+
+// ---------------------------------------------------------------- filters (freight type x variance)
+const VCATS = [
+  ["MILES", "Miles", ["MILES_VARIANCE"]],
+  ["RATE", "Rate", ["RATE_VARIANCE"]],
+  ["FUEL", "Fuel / BAF", ["FUEL_VARIANCE"]],
+  ["ACC", "Accessorial", ["ACCESSORIAL_VARIANCE", "UNSUPPORTED_ACCESSORIAL", "UNCONTRACTED_CHARGE"]],
+  ["QTY", "Weight / quantity", ["WEIGHT_VARIANCE", "CHARGEABLE_WEIGHT_VARIANCE", "CONTAINER_COUNT_VARIANCE", "EQUIPMENT_MISMATCH"]],
+  ["DATA", "Data / contract", ["MISSING_DATA", "MISSING_REFERENCE_DATA", "NO_CONTRACT_RATE", "NO_SHIPMENT_MATCH",
+                              "CARRIER_MISMATCH", "DUPLICATE", "VALUE_NOT_IN_DOCUMENT", "TOTAL_MISMATCH", "ERROR", "TOOL_ERROR"]],
+  ["CLEAN", "Clean", ["CLEAN", "WITHIN_TOLERANCE"]],
+];
+const MODES_F = [["TL", "TL"], ["LTL", "LTL"], ["OCEAN", "FCL"], ["AIR", "Air"], ["MULTI", "Multimodal"]];
+const inJourney = new Set(JOURNEYS.flatMap(J => J.lanes));
+const F = { mode: "ALL", vcat: "ALL" };
+const modeOk = (l, i, m) => m === "ALL" || (m === "MULTI" ? inJourney.has(i) : l.mode === m);
+const catOk = (l, c) => c === "ALL" || (l.codes || []).some(code => VCATS.find(v => v[0] === c)[2].includes(code));
+const visibleLanes = () => LANES.map((l, i) => modeOk(l, i, F.mode) && catOk(l, F.vcat) ? i : -1).filter(i => i >= 0);
+
+function chip(parent, key, label, count, group) {
+  const b = document.createElement("button");
+  b.className = "chip"; b.dataset.key = key; b.innerHTML = `${label}<b>${count}</b>`;
+  b.disabled = count === 0 && key !== "ALL";
+  b.addEventListener("click", () => { F[group] = key; stopTour(); applyFilters(true); });
+  parent.appendChild(b);
+}
+function buildChips() {
+  const fm = $("fmode"), fv = $("fvar"); fm.innerHTML = ""; fv.innerHTML = "";
+  const cntM = (m) => LANES.filter((l, i) => modeOk(l, i, m) && catOk(l, F.vcat)).length;
+  const cntV = (c) => LANES.filter((l, i) => modeOk(l, i, F.mode) && catOk(l, c)).length;
+  chip(fm, "ALL", "All", cntM("ALL"), "mode"); MODES_F.forEach(([k, lab]) => chip(fm, k, lab, cntM(k), "mode"));
+  chip(fv, "ALL", "All", cntV("ALL"), "vcat"); VCATS.forEach(([k, lab]) => chip(fv, k, lab, cntV(k), "vcat"));
+  fm.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c.dataset.key === F.mode));
+  fv.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c.dataset.key === F.vcat));
+}
+function applyFilters(animate) {
+  buildChips();
+  const vis = new Set(visibleLanes());
+  LANES.forEach((l, i) => { $("l-" + i).style.display = vis.has(i) ? "" : "none"; $("r-" + i).style.display = vis.has(i) ? "" : "none"; });
+  JOURNEYS.forEach((J, j) => { const show = (F.mode === "ALL" || F.mode === "MULTI" || J.lanes.some(i => LANES[i].mode === F.mode))
+    && J.lanes.some(i => vis.has(i)); $("j-" + j).style.display = show ? "" : "none"; });
+  Object.entries(cities).forEach(([code, c]) => { $("c-" + code).style.display = c.lanes.some(i => vis.has(i)) ? "" : "none"; });
+  $("emptyMsg").style.display = vis.size ? "none" : "block";
+  if (!animate) return;
+  if (!vis.size) { $("card").classList.remove("show"); return; }
+  const bb = [...vis].map(i => geo[i]);
+  flyTo(boxView(Math.min(...bb.map(b => b[0])), Math.min(...bb.map(b => b[1])),
+                Math.max(...bb.map(b => b[2])), Math.max(...bb.map(b => b[3])), 1.35, 60), 1100);
+  const first = LANES.map((l, i) => i).find(i => vis.has(i));
+  if (F.mode === "MULTI" && JOURNEYS.length) { const j = JOURNEYS.findIndex(J => J.lanes.some(i => vis.has(i))); if (j >= 0) { setTimeout(() => selectJourney(j), 500); return; } }
+  if (!vis.has(current)) setTimeout(() => select(first, false), 500);
+}
+const em = document.createElement("div"); em.className = "empty"; em.id = "emptyMsg";
+em.textContent = "No lanes match these filters in this batch.";
+$("list").prepend(em);
+buildChips();
+
+// ---------------------------------------------------------------- intro
+setVB(fitView());
+(function intro() {
+  const all = [...document.querySelectorAll(".lane .reveal")];
+  all.forEach((p, i) => {
+    const L = p.getTotalLength();
+    p.style.strokeDasharray = L; p.style.strokeDashoffset = L; p.style.opacity = .9;
+    p.style.transition = `stroke-dashoffset 1.1s cubic-bezier(.22,.8,.2,1) ${.15 * i}s, opacity .6s ease ${1.4 + .15 * i}s`;
+    requestAnimationFrame(() => requestAnimationFrame(() => { p.style.strokeDashoffset = 0; p.style.opacity = 0; }));
+  });
+  setTimeout(() => { all.forEach(p => { p.style.strokeDashoffset = 0; }); select(0); }, 1700 + 150 * all.length);
+})();
+</script>

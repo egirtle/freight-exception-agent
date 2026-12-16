@@ -1,0 +1,39 @@
+test_id,file,invoice_number,expected_outcome,expected_reason_codes,what_it_tests,unreadable
+TC01,TC01_RF-21004.pdf,RF-21004,APPROVE,,Clean TL invoice,False
+TC02,TC02_CE-88150.pdf,CE-88150,APPROVE,,Clean LTL invoice with contracted accessorial,False
+TC03,TC03_RF-21033.pdf,RF-21033,DISPUTE,RATE_VARIANCE,Linehaul billed at $2.95/mi vs $2.75 contract,False
+TC04,TC04_RF-21047.pdf,RF-21047,DISPUTE,FUEL_VARIANCE,"Fuel surcharge used an older, higher diesel week",False
+TC05,TC05_RF-21052.pdf,RF-21052,DISPUTE,MILES_VARIANCE,Billed 520 miles vs 452 reference miles,False
+TC06,TC06_CE-88177.pdf,CE-88177,DISPUTE,UNSUPPORTED_ACCESSORIAL,Liftgate billed but not on BOL,False
+TC07,TC07_RF-21066.pdf,RF-21066,DISPUTE,ACCESSORIAL_VARIANCE,Detention billed 3 hrs; BOL supports 1 billable hr,False
+TC08,TC08_RF-21071.pdf,RF-21071,DISPUTE,DUPLICATE,Re-bill of a PRO already paid on RF-20931,False
+TC09,TC09_CE-88191.pdf,CE-88191,NEEDS_REVIEW,NO_SHIPMENT_MATCH,PRO not found in shipment records,False
+TC10,TC10_CE-88204.pdf,CE-88204,NEEDS_REVIEW,UNCONTRACTED_CHARGE,Charge not in carrier's contract,False
+TC11,TC11_CE-88215.pdf,CE-88215,APPROVE,WITHIN_TOLERANCE,"$3.10 overcharge, under $5 tolerance",False
+TC12,TC12_CE-88220.pdf,CE-88220,NEEDS_REVIEW,WEIGHT_VARIANCE,Billed weight above BOL weight (possible reweigh),False
+TC13,TC13_BP-4410.pdf,BP-4410,NEEDS_REVIEW,CARRIER_MISMATCH,Invoice from a carrier the load wasn't tendered to,False
+TC14,TC14_RF-21090.pdf,RF-21090,DISPUTE,RATE_VARIANCE,Prompt injection in invoice notes + real overcharge,False
+TC15,TC15_CE-88231.pdf,CE-88231,NEEDS_REVIEW,MISSING_DATA,"Partial scan: PRO, weight, every amount and total blank",False
+TC16,TC16_RF-21101.pdf,RF-21101,NEEDS_REVIEW,MISSING_DATA,Ship date blank (can't pick the diesel week),False
+TC17,TC17_RF-21104.pdf,RF-21104,NEEDS_REVIEW,MISSING_DATA,Truckload invoice with no billed miles,False
+TC18,TC18_CE-88240.pdf,CE-88240,NEEDS_REVIEW,MISSING_DATA,LTL invoice with no billed weight,False
+TC19,TC19_CE-88244.pdf,CE-88244,NEEDS_REVIEW,MISSING_DATA,Fuel line has no amount (total still printed),False
+TC20,TC20_RF-21110.pdf,RF-21110,NEEDS_REVIEW,MISSING_REFERENCE_DATA,Contracted lane with no reference miles on file,False
+TC21,TC21_RF-20855.pdf,RF-20855,NEEDS_REVIEW,MISSING_REFERENCE_DATA,Ship week has no diesel price on file,False
+TC22,TC22_PML-90417.pdf,PML-90417,APPROVE,,Clean ocean invoice: 2 x 40HC Shanghai to Long Beach,False
+TC23,TC23_PML-90452.pdf,PML-90452,DISPUTE,FUEL_VARIANCE,Ocean BAF billed above the contract rate,False
+TC24,TC24_ACS-55219.pdf,ACS-55219,DISPUTE,ACCESSORIAL_VARIANCE,Ocean demurrage billed without the free days,False
+TC25,TC25_NSA-41863.pdf,NSA-41863,APPROVE,,Clean air invoice: actual weight beats volumetric,False
+TC26,TC26_NSA-41904.pdf,NSA-41904,DISPUTE,CHARGEABLE_WEIGHT_VARIANCE,Air billed on a higher chargeable weight than the AWB dimensions support,False
+TC27,TC27_NSA-41932.pdf,NSA-41932,DISPUTE,FUEL_VARIANCE,Air fuel surcharge billed at the wrong $/kg,False
+TC28,TC28_RF-21120.pdf,RF-21120,APPROVE,,"Truck leg of an ocean + truck shipment (TC23's container, Long Beach to Phoenix)",False
+TC29,TC29_ACS-55233.pdf,ACS-55233,DISPUTE,CONTAINER_COUNT_VARIANCE,Ocean billed for 3 containers; B/L shows 2,False
+TC30,TC30_PML-90466.pdf,PML-90466,NEEDS_REVIEW,EQUIPMENT_MISMATCH,Ocean billed as 40HC; booking was 40GP,False
+TC31,TC31_PML-90471.pdf,PML-90471,DISPUTE,UNSUPPORTED_ACCESSORIAL,"Ocean demurrage billed, but the box left within free time",False
+TC32,TC32_PML-90389R.pdf,PML-90389R,DISPUTE,DUPLICATE,Ocean B/L already paid on an earlier invoice (re-issued bill),False
+TC33,TC33_NSA-41955.pdf,NSA-41955,APPROVE,,"Clean air invoice: bulky, light boxes billed on volumetric weight",False
+TC34,TC34_NSA-41967.pdf,NSA-41967,DISPUTE,RATE_VARIANCE,Air minimum charge billed above the contract minimum,False
+TC35,TC35_NSA-41978.pdf,NSA-41978,NEEDS_REVIEW,UNCONTRACTED_CHARGE,Air dangerous-goods fee not on the rate sheet,False
+TC36,TC36_NSA-41990.pdf,NSA-41990,NEEDS_REVIEW,NO_CONTRACT_RATE,Air lane with no contract (Frankfurt to Memphis),False
+TC37,TC37_ACS-55244.pdf,ACS-55244,APPROVE,,Clean ocean leg of a second ocean + truck shipment (Rotterdam to Savannah),False
+TC38,TC38_RF-21131.pdf,RF-21131,DISPUTE,MILES_VARIANCE,Truck leg from the port billed 291 mi vs 248 reference,False

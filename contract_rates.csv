@@ -1,0 +1,11 @@
+scac,carrier,origin,destination,mode,rate,rate_unit,min_charge
+RDGE,Ridgeline Freight Inc.,KAL,CHI,TL,2.85,per_mile,450
+RDGE,Ridgeline Freight Inc.,MEM,DAL,TL,2.65,per_mile,650
+RDGE,Ridgeline Freight Inc.,LAX,PHX,TL,2.75,per_mile,600
+RDGE,Ridgeline Freight Inc.,POR,ATL,TL,2.4,per_mile,1200
+RDGE,Ridgeline Freight Inc.,MEM,ATL,TL,2.55,per_mile,900
+CSTL,Coastal Express LTL,KAL,CHI,LTL,18.5,per_cwt,210
+CSTL,Coastal Express LTL,FLL,CLT,LTL,24.0,per_cwt,260
+CSTL,Coastal Express LTL,MEM,DAL,LTL,21.0,per_cwt,230
+RDGE,Ridgeline Freight Inc.,LGB,PHX,TL,2.8,per_mile,650
+RDGE,Ridgeline Freight Inc.,SAV,ATL,TL,3.05,per_mile,600

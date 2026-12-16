@@ -1,0 +1,7 @@
+scac,carrier,origin,destination,container,rate,baf,origin_thc,dest_thc,doc_fee,free_days,demurrage_per_day
+PMLX,Pacific Meridian Lines,SHA,LGB,20GP,1850.00,310.00,150.00,395.00,75.00,5,95.00
+PMLX,Pacific Meridian Lines,SHA,LGB,40GP,2400.00,620.00,240.00,545.00,75.00,5,150.00
+PMLX,Pacific Meridian Lines,SHA,LGB,40HC,2550.00,620.00,240.00,545.00,75.00,5,150.00
+ACSX,Atlantic Crest Shipping,RTM,SAV,20GP,1650.00,280.00,210.00,380.00,65.00,4,110.00
+ACSX,Atlantic Crest Shipping,RTM,SAV,40GP,2150.00,560.00,285.00,520.00,65.00,4,175.00
+ACSX,Atlantic Crest Shipping,RTM,SAV,40HC,2275.00,560.00,285.00,520.00,65.00,4,175.00

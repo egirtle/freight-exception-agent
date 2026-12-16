@@ -1,0 +1,31 @@
+code,name,lat,lon,kind
+MEM,"Memphis, TN",35.1495,-90.0490,city
+DAL,"Dallas, TX",32.7767,-96.7970,city
+KAL,"Kalamazoo, MI",42.2917,-85.5872,city
+CHI,"Chicago, IL",41.8781,-87.6298,city
+LAX,"Los Angeles, CA",34.0522,-118.2437,city
+PHX,"Phoenix, AZ",33.4484,-112.0740,city
+POR,"Portage, MI",42.2012,-85.5800,city
+ATL,"Atlanta, GA",33.7490,-84.3880,city
+FLL,"Fort Lauderdale, FL",26.1224,-80.1373,city
+CLT,"Charlotte, NC",35.2271,-80.8431,city
+LGB,"Long Beach, CA",33.7701,-118.1937,port
+SAV,"Savannah, GA",32.0809,-81.0912,port
+NYC,"New York, NY",40.7128,-74.0060,city
+SEA,"Seattle, WA",47.6062,-122.3321,port
+YYZ,"Toronto, ON",43.6532,-79.3832,city
+MEX,"Mexico City, MX",19.4326,-99.1332,city
+SHA,"Shanghai, CN",31.2304,121.4737,port
+SZX,"Shenzhen, CN",22.5431,114.0579,port
+HKG,"Hong Kong",22.3193,114.1694,port
+SIN,"Singapore",1.3521,103.8198,port
+TYO,"Tokyo, JP",35.6762,139.6503,city
+PUS,"Busan, KR",35.1796,129.0756,port
+RTM,"Rotterdam, NL",51.9244,4.4777,port
+HAM,"Hamburg, DE",53.5511,9.9937,port
+FRA,"Frankfurt, DE",50.1109,8.6821,airport
+ORK,"Cork, IE",51.8985,-8.4756,city
+LON,"London, UK",51.5072,-0.1276,city
+SAO,"São Paulo, BR",-23.5558,-46.6396,city
+SYD,"Sydney, AU",-33.8688,151.2093,port
+BOM,"Mumbai, IN",19.0760,72.8777,port

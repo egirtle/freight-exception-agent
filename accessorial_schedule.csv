@@ -1,0 +1,7 @@
+scac,code,description,rate,unit,free_units
+RDGE,DETENTION,Detention,75,hour,2
+RDGE,STOP_OFF,Stop-off charge,150,each,0
+CSTL,LIFTGATE,Liftgate delivery,85,each,0
+CSTL,RESIDENTIAL,Residential delivery,95,each,0
+CSTL,INSIDE_DELIVERY,Inside delivery,120,each,0
+CSTL,NOTIFY,Delivery appointment / notify,25,each,0

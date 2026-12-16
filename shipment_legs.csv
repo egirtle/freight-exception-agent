@@ -1,0 +1,5 @@
+shipment_id,leg,ref,mode,note
+SHP-26-0452,1,PMLX26SH0452,OCEAN,Shanghai to Port of Long Beach
+SHP-26-0452,2,RDG-70560,TL,Port of Long Beach to Phoenix DC (container drayage)
+SHP-26-0244,1,ACSX26RT0244,OCEAN,Rotterdam to Port of Savannah
+SHP-26-0244,2,RDG-70575,TL,Port of Savannah to Atlanta DC (container drayage)

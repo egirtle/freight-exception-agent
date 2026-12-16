@@ -2,7 +2,7 @@
 
 An AI agent that helps a freight audit analyst review carrier invoices. It checks each invoice against contract rates, shipment records and fuel data, then routes it to **Approve**, **Dispute** or **Needs Review**. Disputes get a draft email, and an analyst makes every final decision. Nothing is ever sent.
 
-Class project for ITP 4410, Operations Planning and Control, at Cal Poly San Luis Obispo. Team: Ethan Girtle, Bradley Resler and JT Wilcox. Built with help from Claude.
+Class project for ITP 4410, Operations Planning and Control. Team: Ethan Girtle, Bradley Resler and JT Wilcox. Built with help from Claude.
 
 **All data is synthetic.** The carriers, contracts, shipments and invoices are invented.
 

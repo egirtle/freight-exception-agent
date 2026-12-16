@@ -1,0 +1,34 @@
+{
+  "invoice_number": "BP-4410",
+  "scac": "BLUP",
+  "carrier": "Blue Peak Transport",
+  "invoice_date": "2026-11-07",
+  "pro_number": "RDG-70512",
+  "ship_date": "2026-11-04",
+  "origin": "Portage, MI",
+  "destination": "Atlanta, GA",
+  "billed_miles": 740,
+  "billed_weight_lbs": 37800,
+  "line_items": [
+    {
+      "code": "LINEHAUL",
+      "description": "Linehaul",
+      "quantity": 1,
+      "amount": 1776.0
+    },
+    {
+      "code": "FUEL",
+      "description": "Fuel surcharge",
+      "quantity": 1,
+      "amount": 307.84
+    },
+    {
+      "code": "STOP_OFF",
+      "description": "Stop-off charge",
+      "quantity": 1,
+      "amount": 150
+    }
+  ],
+  "notes": "",
+  "total": 2233.84
+}

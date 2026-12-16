@@ -1,0 +1,28 @@
+{
+  "invoice_number": "RF-21071",
+  "scac": "RDGE",
+  "carrier": "Ridgeline Freight Inc.",
+  "invoice_date": "2026-11-02",
+  "pro_number": "RDG-70399",
+  "ship_date": "2026-09-29",
+  "origin": "Los Angeles, CA",
+  "destination": "Phoenix, AZ",
+  "billed_miles": 372,
+  "billed_weight_lbs": 39000,
+  "line_items": [
+    {
+      "code": "LINEHAUL",
+      "description": "Linehaul",
+      "quantity": 1,
+      "amount": 1023.0
+    },
+    {
+      "code": "FUEL",
+      "description": "Fuel surcharge",
+      "quantity": 1,
+      "amount": 155.87
+    }
+  ],
+  "notes": "",
+  "total": 1178.87
+}

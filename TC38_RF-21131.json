@@ -1,0 +1,32 @@
+{
+  "invoice_number": "RF-21131",
+  "scac": "RDGE",
+  "carrier": "Ridgeline Freight Inc.",
+  "invoice_date": "2026-11-07",
+  "pro_number": "RDG-70575",
+  "ship_date": "2026-11-04",
+  "origin": "Savannah, GA",
+  "destination": "Atlanta, GA",
+  "mode": "TL",
+  "containers": null,
+  "container_type": null,
+  "chargeable_weight_kg": null,
+  "billed_miles": 291,
+  "billed_weight_lbs": 38500,
+  "line_items": [
+    {
+      "code": "LINEHAUL",
+      "description": "Linehaul (port drayage, container to DC)",
+      "quantity": 1,
+      "amount": 887.55
+    },
+    {
+      "code": "FUEL",
+      "description": "Fuel surcharge",
+      "quantity": 1,
+      "amount": 121.06
+    }
+  ],
+  "notes": "Container ACSX26RT0244 ex Port of Savannah.",
+  "total": 1008.61
+}

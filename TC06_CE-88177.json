@@ -1,0 +1,40 @@
+{
+  "invoice_number": "CE-88177",
+  "scac": "CSTL",
+  "carrier": "Coastal Express LTL",
+  "invoice_date": "2026-10-25",
+  "pro_number": "CST-55188",
+  "ship_date": "2026-10-22",
+  "origin": "Fort Lauderdale, FL",
+  "destination": "Charlotte, NC",
+  "billed_miles": null,
+  "billed_weight_lbs": 960,
+  "line_items": [
+    {
+      "code": "LINEHAUL",
+      "description": "Linehaul",
+      "quantity": 1,
+      "amount": 260
+    },
+    {
+      "code": "FUEL",
+      "description": "Fuel surcharge",
+      "quantity": 1,
+      "amount": 67.6
+    },
+    {
+      "code": "RESIDENTIAL",
+      "description": "Residential delivery",
+      "quantity": 1,
+      "amount": 95
+    },
+    {
+      "code": "LIFTGATE",
+      "description": "Liftgate delivery",
+      "quantity": 1,
+      "amount": 85.0
+    }
+  ],
+  "notes": "",
+  "total": 507.6
+}

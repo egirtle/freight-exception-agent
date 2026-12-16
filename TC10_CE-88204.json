@@ -1,0 +1,34 @@
+{
+  "invoice_number": "CE-88204",
+  "scac": "CSTL",
+  "carrier": "Coastal Express LTL",
+  "invoice_date": "2026-10-31",
+  "pro_number": "CST-55201",
+  "ship_date": "2026-10-28",
+  "origin": "Memphis, TN",
+  "destination": "Dallas, TX",
+  "billed_miles": null,
+  "billed_weight_lbs": 2400,
+  "line_items": [
+    {
+      "code": "LINEHAUL",
+      "description": "Linehaul",
+      "quantity": 1,
+      "amount": 504.0
+    },
+    {
+      "code": "FUEL",
+      "description": "Fuel surcharge",
+      "quantity": 1,
+      "amount": 129.02
+    },
+    {
+      "code": "HAZMAT",
+      "description": "Hazmat handling fee",
+      "quantity": 1,
+      "amount": 65.0
+    }
+  ],
+  "notes": "",
+  "total": 698.02
+}

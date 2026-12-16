@@ -1,0 +1,50 @@
+{
+  "invoice_number": "PML-90452",
+  "scac": "PMLX",
+  "carrier": "Pacific Meridian Lines",
+  "invoice_date": "2026-10-30",
+  "pro_number": "PMLX26SH0452",
+  "ship_date": "2026-10-09",
+  "origin": "Shanghai, CN",
+  "destination": "Long Beach, CA",
+  "mode": "OCEAN",
+  "containers": 1,
+  "container_type": "40GP",
+  "chargeable_weight_kg": null,
+  "billed_miles": null,
+  "billed_weight_lbs": null,
+  "line_items": [
+    {
+      "code": "OCEAN_FREIGHT",
+      "description": "Ocean freight 40GP",
+      "quantity": 1,
+      "amount": 2400.0
+    },
+    {
+      "code": "BAF",
+      "description": "Bunker adjustment factor (BAF) 40GP",
+      "quantity": 1,
+      "amount": 780.0
+    },
+    {
+      "code": "THC_ORIGIN",
+      "description": "Origin terminal handling (THC)",
+      "quantity": 1,
+      "amount": 240.0
+    },
+    {
+      "code": "THC_DEST",
+      "description": "Destination terminal handling (THC)",
+      "quantity": 1,
+      "amount": 545.0
+    },
+    {
+      "code": "DOC_FEE",
+      "description": "Bill of lading / documentation fee",
+      "quantity": 1,
+      "amount": 75.0
+    }
+  ],
+  "notes": "",
+  "total": 4040.0
+}

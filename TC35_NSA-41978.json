@@ -1,0 +1,47 @@
+{
+  "invoice_number": "NSA-41978",
+  "scac": "NSAC",
+  "carrier": "Northstar Air Cargo",
+  "invoice_date": "2026-11-06",
+  "pro_number": "449-20441978",
+  "ship_date": "2026-11-02",
+  "origin": "Cork, IE",
+  "destination": "Memphis, TN",
+  "mode": "AIR",
+  "containers": null,
+  "container_type": null,
+  "chargeable_weight_kg": 64.0,
+  "billed_miles": null,
+  "billed_weight_lbs": null,
+  "pieces": 2,
+  "actual_kg": 64.0,
+  "dims": "60 x 50 x 40 cm",
+  "line_items": [
+    {
+      "code": "AIR_FREIGHT",
+      "description": "Air freight 64 kg @ 4.85",
+      "quantity": 64.0,
+      "amount": 310.4
+    },
+    {
+      "code": "FUEL",
+      "description": "Fuel surcharge @ 1.15/kg",
+      "quantity": 64.0,
+      "amount": 73.6
+    },
+    {
+      "code": "SECURITY",
+      "description": "Security surcharge @ 0.18/kg",
+      "quantity": 64.0,
+      "amount": 11.52
+    },
+    {
+      "code": "DG_HANDLING",
+      "description": "Dangerous goods handling fee",
+      "quantity": 1,
+      "amount": 95.0
+    }
+  ],
+  "notes": "",
+  "total": 490.52
+}

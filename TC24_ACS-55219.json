@@ -1,0 +1,56 @@
+{
+  "invoice_number": "ACS-55219",
+  "scac": "ACSX",
+  "carrier": "Atlantic Crest Shipping",
+  "invoice_date": "2026-10-28",
+  "pro_number": "ACSX26RT0219",
+  "ship_date": "2026-10-05",
+  "origin": "Rotterdam, NL",
+  "destination": "Savannah, GA",
+  "mode": "OCEAN",
+  "containers": 2,
+  "container_type": "20GP",
+  "chargeable_weight_kg": null,
+  "billed_miles": null,
+  "billed_weight_lbs": null,
+  "line_items": [
+    {
+      "code": "OCEAN_FREIGHT",
+      "description": "Ocean freight 20GP",
+      "quantity": 2,
+      "amount": 3300.0
+    },
+    {
+      "code": "BAF",
+      "description": "Bunker adjustment factor (BAF) 20GP",
+      "quantity": 2,
+      "amount": 560.0
+    },
+    {
+      "code": "THC_ORIGIN",
+      "description": "Origin terminal handling (THC)",
+      "quantity": 2,
+      "amount": 420.0
+    },
+    {
+      "code": "THC_DEST",
+      "description": "Destination terminal handling (THC)",
+      "quantity": 2,
+      "amount": 760.0
+    },
+    {
+      "code": "DOC_FEE",
+      "description": "Bill of lading / documentation fee",
+      "quantity": 1,
+      "amount": 65.0
+    },
+    {
+      "code": "DEMURRAGE",
+      "description": "Demurrage (7 days x 2 cntr)",
+      "quantity": 14,
+      "amount": 1540.0
+    }
+  ],
+  "notes": "",
+  "total": 6645.0
+}

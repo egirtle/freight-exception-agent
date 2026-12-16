@@ -1,0 +1,28 @@
+{
+  "invoice_number": "CE-88215",
+  "scac": "CSTL",
+  "carrier": "Coastal Express LTL",
+  "invoice_date": "2026-11-06",
+  "pro_number": "CST-55230",
+  "ship_date": "2026-11-03",
+  "origin": "Kalamazoo, MI",
+  "destination": "Chicago, IL",
+  "billed_miles": null,
+  "billed_weight_lbs": 1200,
+  "line_items": [
+    {
+      "code": "LINEHAUL",
+      "description": "Linehaul",
+      "quantity": 1,
+      "amount": 225.1
+    },
+    {
+      "code": "FUEL",
+      "description": "Fuel surcharge",
+      "quantity": 1,
+      "amount": 56.83
+    }
+  ],
+  "notes": "",
+  "total": 281.93
+}

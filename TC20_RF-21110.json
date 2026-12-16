@@ -1,0 +1,28 @@
+{
+  "invoice_number": "RF-21110",
+  "scac": "RDGE",
+  "carrier": "Ridgeline Freight Inc.",
+  "invoice_date": "2026-11-10",
+  "pro_number": "RDG-70540",
+  "ship_date": "2026-11-07",
+  "origin": "Memphis, TN",
+  "destination": "Atlanta, GA",
+  "billed_miles": 388,
+  "billed_weight_lbs": 38200,
+  "line_items": [
+    {
+      "code": "LINEHAUL",
+      "description": "Linehaul",
+      "quantity": 1,
+      "amount": 989.4
+    },
+    {
+      "code": "FUEL",
+      "description": "Fuel surcharge",
+      "quantity": 1,
+      "amount": 161.41
+    }
+  ],
+  "notes": "",
+  "total": 1150.81
+}

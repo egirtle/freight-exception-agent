@@ -1,0 +1,56 @@
+{
+  "invoice_number": "PML-90471",
+  "scac": "PMLX",
+  "carrier": "Pacific Meridian Lines",
+  "invoice_date": "2026-11-02",
+  "pro_number": "PMLX26SH0471",
+  "ship_date": "2026-10-16",
+  "origin": "Shanghai, CN",
+  "destination": "Long Beach, CA",
+  "mode": "OCEAN",
+  "containers": 1,
+  "container_type": "20GP",
+  "chargeable_weight_kg": null,
+  "billed_miles": null,
+  "billed_weight_lbs": null,
+  "line_items": [
+    {
+      "code": "OCEAN_FREIGHT",
+      "description": "Ocean freight 20GP",
+      "quantity": 1,
+      "amount": 1850.0
+    },
+    {
+      "code": "BAF",
+      "description": "Bunker adjustment factor (BAF) 20GP",
+      "quantity": 1,
+      "amount": 310.0
+    },
+    {
+      "code": "THC_ORIGIN",
+      "description": "Origin terminal handling (THC)",
+      "quantity": 1,
+      "amount": 150.0
+    },
+    {
+      "code": "THC_DEST",
+      "description": "Destination terminal handling (THC)",
+      "quantity": 1,
+      "amount": 395.0
+    },
+    {
+      "code": "DOC_FEE",
+      "description": "Bill of lading / documentation fee",
+      "quantity": 1,
+      "amount": 75.0
+    },
+    {
+      "code": "DEMURRAGE",
+      "description": "Demurrage (2 days x 1 cntr)",
+      "quantity": 2,
+      "amount": 190.0
+    }
+  ],
+  "notes": "",
+  "total": 2970.0
+}

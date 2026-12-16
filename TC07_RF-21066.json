@@ -1,0 +1,34 @@
+{
+  "invoice_number": "RF-21066",
+  "scac": "RDGE",
+  "carrier": "Ridgeline Freight Inc.",
+  "invoice_date": "2026-10-30",
+  "pro_number": "RDG-70490",
+  "ship_date": "2026-10-27",
+  "origin": "Kalamazoo, MI",
+  "destination": "Chicago, IL",
+  "billed_miles": 145,
+  "billed_weight_lbs": 22000,
+  "line_items": [
+    {
+      "code": "LINEHAUL",
+      "description": "Linehaul",
+      "quantity": 1,
+      "amount": 450
+    },
+    {
+      "code": "FUEL",
+      "description": "Fuel surcharge",
+      "quantity": 1,
+      "amount": 59.88
+    },
+    {
+      "code": "DETENTION",
+      "description": "Detention",
+      "quantity": 3,
+      "amount": 225.0
+    }
+  ],
+  "notes": "",
+  "total": 734.88
+}

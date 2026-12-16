@@ -1,0 +1,41 @@
+{
+  "invoice_number": "NSA-41955",
+  "scac": "NSAC",
+  "carrier": "Northstar Air Cargo",
+  "invoice_date": "2026-11-03",
+  "pro_number": "449-20441955",
+  "ship_date": "2026-10-29",
+  "origin": "Shenzhen, CN",
+  "destination": "Los Angeles, CA",
+  "mode": "AIR",
+  "containers": null,
+  "container_type": null,
+  "chargeable_weight_kg": 144.0,
+  "billed_miles": null,
+  "billed_weight_lbs": null,
+  "pieces": 3,
+  "actual_kg": 38.0,
+  "dims": "80 x 60 x 60 cm",
+  "line_items": [
+    {
+      "code": "AIR_FREIGHT",
+      "description": "Air freight 144 kg @ 3.75",
+      "quantity": 144.0,
+      "amount": 540.0
+    },
+    {
+      "code": "FUEL",
+      "description": "Fuel surcharge @ 1.05/kg",
+      "quantity": 144.0,
+      "amount": 151.2
+    },
+    {
+      "code": "SECURITY",
+      "description": "Security surcharge @ 0.15/kg",
+      "quantity": 144.0,
+      "amount": 21.6
+    }
+  ],
+  "notes": "",
+  "total": 712.8
+}

@@ -1,0 +1,41 @@
+{
+  "invoice_number": "NSA-41863",
+  "scac": "NSAC",
+  "carrier": "Northstar Air Cargo",
+  "invoice_date": "2026-10-26",
+  "pro_number": "449-20441863",
+  "ship_date": "2026-10-20",
+  "origin": "Cork, IE",
+  "destination": "Memphis, TN",
+  "mode": "AIR",
+  "containers": null,
+  "container_type": null,
+  "chargeable_weight_kg": 118.0,
+  "billed_miles": null,
+  "billed_weight_lbs": null,
+  "pieces": 6,
+  "actual_kg": 118.0,
+  "dims": "60 x 40 x 40 cm",
+  "line_items": [
+    {
+      "code": "AIR_FREIGHT",
+      "description": "Air freight 118 kg @ 4.20",
+      "quantity": 118.0,
+      "amount": 495.6
+    },
+    {
+      "code": "FUEL",
+      "description": "Fuel surcharge @ 1.15/kg",
+      "quantity": 118.0,
+      "amount": 135.7
+    },
+    {
+      "code": "SECURITY",
+      "description": "Security surcharge @ 0.18/kg",
+      "quantity": 118.0,
+      "amount": 21.24
+    }
+  ],
+  "notes": "",
+  "total": 652.54
+}

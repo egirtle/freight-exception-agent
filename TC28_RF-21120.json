@@ -1,0 +1,32 @@
+{
+  "invoice_number": "RF-21120",
+  "scac": "RDGE",
+  "carrier": "Ridgeline Freight Inc.",
+  "invoice_date": "2026-10-30",
+  "pro_number": "RDG-70560",
+  "ship_date": "2026-10-27",
+  "origin": "Long Beach, CA",
+  "destination": "Phoenix, AZ",
+  "mode": "TL",
+  "containers": null,
+  "container_type": null,
+  "chargeable_weight_kg": null,
+  "billed_miles": 384,
+  "billed_weight_lbs": 41800,
+  "line_items": [
+    {
+      "code": "LINEHAUL",
+      "description": "Linehaul (port drayage, container to DC)",
+      "quantity": 1,
+      "amount": 1075.2
+    },
+    {
+      "code": "FUEL",
+      "description": "Fuel surcharge",
+      "quantity": 1,
+      "amount": 158.59
+    }
+  ],
+  "notes": "Container PMLX26SH0452 ex Port of Long Beach.",
+  "total": 1233.79
+}

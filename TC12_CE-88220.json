@@ -1,0 +1,28 @@
+{
+  "invoice_number": "CE-88220",
+  "scac": "CSTL",
+  "carrier": "Coastal Express LTL",
+  "invoice_date": "2026-11-06",
+  "pro_number": "CST-55260",
+  "ship_date": "2026-11-04",
+  "origin": "Memphis, TN",
+  "destination": "Dallas, TX",
+  "billed_miles": null,
+  "billed_weight_lbs": 1650,
+  "line_items": [
+    {
+      "code": "LINEHAUL",
+      "description": "Linehaul",
+      "quantity": 1,
+      "amount": 346.5
+    },
+    {
+      "code": "FUEL",
+      "description": "Fuel surcharge",
+      "quantity": 1,
+      "amount": 88.71
+    }
+  ],
+  "notes": "",
+  "total": 435.21
+}
